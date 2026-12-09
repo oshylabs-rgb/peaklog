@@ -209,9 +209,9 @@ function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000);
 // 4-week muscle block: 16 Jul → 12 Aug 2026. Lean-gain target ≈ +0.25-0.4 kg/wk.
 const GOAL={date:"2026-08-12",bf:null,label:"4-week muscle block — bigger chest/arms/shoulders by 12 Aug 2026"};
 
-const BASELINE={ // InBody 580, 10 Jun 2026
-  date:"2026-06-10", weight:79.4, bodyFat:13.4, fatMass:10.6, smm:39.5, ffm:68.8,
-  bmi:25.6, vfa:46.1, vfl:4, bmr:1856, whr:0.88, score:91
+const BASELINE={ // DEMO: invented sample person, not a real scan
+  date:"2026-10-20", weight:84.2, bodyFat:19.6, fatMass:16.5, smm:38.1, ffm:67.7,
+  bmi:26.0, vfa:72.3, vfl:7, bmr:1832, whr:0.90, score:78
 };
 // lean-bulk landing zone: ~+1.3kg over the 4-week block
 const TARGET_WEIGHT=+(BASELINE.weight+1.3).toFixed(1); // ~80.7
@@ -222,7 +222,7 @@ const BULK_RATE={lo:0.10, hi:0.25, cutAbove:0.35, kcalStep:150, bfCeiling:15};
 // Lean-bulk macros for the 17-week upper/lower programme, every day: 2900 kcal, 165 g protein,
 // 80 g fat, 380 g carbs. Water 3000 ml (+500 ml on sauna days). netCarbCeiling = the point the carb
 // bar and flag turn amber/red (target + 50, the same gap as before).
-const TARGETS={kcal:2900, protein:165, netCarbs:380, netCarbCeiling:430, fat:80, water:3000, waterSauna:500,
+const TARGETS={kcal:2700, protein:160, netCarbs:330, netCarbCeiling:380, fat:80, water:3000, waterSauna:500,
   windowStart:"10:00", windowEnd:"20:00", fastHours:14};
 
 /* ---------- phase plan (structured — add future phases to this array) ----------
@@ -247,7 +247,7 @@ const PHASES=[
            {d:"Thu",s:"Push B + Z2 row",lift:true},{d:"Fri",s:"Pull B + Z2 walk",lift:true},
            {d:"Sat",s:"Legs B + Core B",lift:true},{d:"Sun",s:"Rest + fast",lift:false}]}
 ];
-const PHASE_START_BODY={date:"2026-07-16", weight:80, bodyFat:null, note:"Phase 1 start — Fat Loss Sprint"};
+const PHASE_START_BODY={date:"2026-07-16", weight:84, bodyFat:null, note:"Phase 1 start — Fat Loss Sprint"};
 function activePhase(date){return PHASES.find(p=>date>=p.start&&date<=p.end)||null;}
 // the active phase drives the operative nutrition targets; manual edits on the
 // Plan tab persist until the phase changes (keyed by S.appliedPhase)
@@ -787,7 +787,7 @@ const SNAP_ALIAS={};
 
 /* ---------- workout-module store slice ---------- */
 function wmBlank(){
-  return {inbody:{scanDate:"2026-08-01",weightKg:78.1,bodyFatPct:13.9,skeletalMuscleKg:null,segmental:{}},
+  return {inbody:{scanDate:"2026-11-10",weightKg:83.6,bodyFatPct:19.1,skeletalMuscleKg:null,segmental:{}},
     sessions:{},setLogs:[],cardioLogs:[],activeSessionId:null,rowerPaceSec:null,
     programme:{id:PROG.id,start:PROG.start,weeks:PROG.weeks}};
 }
@@ -1144,12 +1144,12 @@ function wmLogRemaining(sess,pes,reps){
   return n;
 }
 
-// ids are reused from the old stack where the slot is the same (Space Goods morning stack, first meal, Salte at training), so past
+// ids are reused from the old stack where the slot is the same (morning stack, first meal, training), so past
 // ticks stay meaningful. No magnesium and no cacao tea; older "mag"/"cacao" ticks stay in the data and are no longer counted.
 const SUPPS=[
-  {id:"rdust", name:"Space Goods coffee (about 230 mg caffeine, before 13:00) + creatine 5 g", when:"Morning / pre-workout", tm:"morning"},
-  {id:"d3k2",  name:"Vitamin D3 1000-2000 IU (Oct-Apr), Omega-3 1-2 g EPA+DHA (optional)", when:"First meal",            tm:"first meal"},
-  {id:"hdust", name:"Salte Electrolytes on sauna or heavy-sweat days; whey 25-40 g if needed for protein", when:"Training / sauna", tm:"training"}
+  {id:"rdust", name:"Coffee before 13:00 + creatine 5 g", when:"Morning / pre-workout", tm:"morning"},
+  {id:"d3k2",  name:"Vitamin D3 and Omega-3 with the first meal", when:"First meal",            tm:"first meal"},
+  {id:"hdust", name:"Electrolytes on sauna days; whey if protein is short", when:"Training / sauna", tm:"training"}
 ];
 
 // the quick-add list: five go-to meals (the older default foods are replaced by update 11; foods you added yourself stay)
@@ -1174,13 +1174,13 @@ const LEGACY_SEED_NAMES=["Whey shake (1 scoop)","4 eggs","Ribeye steak 200g","Sa
   "Greek yoghurt 200g (full fat)","Chicken breast 200g"].concat(BULK_FOODS.map(f=>f.name));
 
 /* ---------- store ---------- */
-const KEY="peaklog.v1";
+const KEY="peaklog.demo.v1"; // DEMO: separate storage, never touches real PeakLog data
 // raw copy of the stored data, written once, before the update to the upper/lower programme changes anything
-const BACKUP_KEY="peaklog.backup.pre-upper-lower-bulk";
+const BACKUP_KEY="peaklog.demo.backup";
 function keepBackup(raw){try{if(raw!=null&&localStorage.getItem(BACKUP_KEY)==null)localStorage.setItem(BACKUP_KEY,raw);}catch(e){}}
 let S=load();
 function blank(){
-  return {version:1, planRev:12, profile:{height:176,age:37,sex:"male",goalDate:GOAL.date,goalBF:GOAL.bf},
+  return {version:1, planRev:12, profile:{height:180,age:34,sex:"male",goalDate:GOAL.date,goalBF:GOAL.bf},
     bodyLog:[{date:BASELINE.date,weight:BASELINE.weight,bodyFat:BASELINE.bodyFat,note:"InBody 580 baseline"},
              Object.assign({},PHASE_START_BODY)],
     inbody:[BASELINE],
@@ -1849,7 +1849,7 @@ function bodyQuickCard(date){
   c.appendChild(el("h2",null,"Body — log weight"));
   const existing=S.bodyLog.find(b=>b.date===date);
   const g=el("div",{class:"grid2"});
-  const w=mini("Weight kg","number","79.4");const bf=mini("Body fat %","number","13.4");
+  const w=mini("Weight kg","number","84.0");const bf=mini("Body fat %","number","19.0");
   if(existing){w.i.value=existing.weight;bf.i.value=existing.bodyFat||"";}
   g.append(w.l,bf.l);c.appendChild(g);
   const b=el("button",{class:"btn sm"},existing?"Update":"Log for "+(date===todayISO()?"today":fmtNice(date)));
@@ -3378,7 +3378,7 @@ function viewData(root){
 
   // baseline reference
   const cb=el("div",{class:"card"});
-  cb.appendChild(el("h2",null,"InBody baseline — 10 Jun 2026"));
+  cb.appendChild(el("h2",null,"InBody baseline — "+fmtNice(BASELINE.date)));
   const kv=el("div",{class:"kvs"});
   kv.innerHTML=`<span>Weight <b>${BASELINE.weight}kg</b></span><span>Body fat <b>${BASELINE.bodyFat}%</b></span>
   <span>Fat mass <b>${BASELINE.fatMass}kg</b></span><span>Lean (FFM) <b>${BASELINE.ffm}kg</b></span>
@@ -3399,6 +3399,44 @@ function viewData(root){
   cd.appendChild(el("div",{class:"hint",style:"margin-top:10px"},"PeakLog v1 • local-first • no account • works offline"));
   root.appendChild(cd);
 }
+
+/* ---------- DEMO: sample history (4 weeks) so every screen has data ---------- */
+function demoSeed(){
+  if(S.demoSeeded)return;
+  const today=todayISO(),start=parseISO(today);
+  const iso=d=>{const x=new Date(start);x.setDate(x.getDate()-d);return x.toISOString().slice(0,10);};
+  // weigh-ins every 3 to 4 days, a slow lean gain with some noise
+  const noise=[0.2,-0.1,0.3,0,-0.2,0.1,0.2,-0.1];
+  for(let i=0,d=27;d>=1;d-=3+(i%2),i++){
+    S.bodyLog.push({date:iso(d),weight:+(83.6+(27-d)*0.025+noise[i%8]).toFixed(1),bodyFat:null,note:"Sample weigh-in"});
+  }
+  S.bodyLog.sort((a,b)=>a.date<b.date?-1:1);
+  for(let d=27;d>=1;d--){
+    const date=iso(d);
+    // food: four of the five quick meals, skipping one on rest days
+    if(d%9!==4){const n={meals:[],water:2400+(d%4)*250,firstMeal:"10:30",lastMeal:"19:45"};
+      SEED_FOODS.forEach((f,j)=>{if((j+d)%5!==0)n.meals.push(Object.assign({time:""},f));});
+      S.nutrition[date]=n;}
+    // supplements: most days, not all
+    S.supplements[date]={taken:{rdust:d%6!==0,d3k2:true,hdust:d%3===0}};
+    // workouts: every scheduled lift day except one missed session
+    const dayId=wmDayIdFor(date),day=wmDay(dayId,date);
+    if(day&&day.type==="lift"&&d!==11){
+      const id="ws-"+date+"-demo";
+      S.wm.sessions[id]={id,date,programmeDayId:dayId,startedAt:date+"T17:30:00.000Z",endedAt:date+"T18:35:00.000Z",
+        isFastDay:false,blockId:day.blockId||null,week:day.week||null,deload:!!day.deload,noProg:!!day.noProg,
+        label:day.label,plan:day.exercises.map(pe=>Object.assign({},pe))};
+      day.exercises.forEach(pe=>{const ex=wmEx(pe.exerciseId),range=wmRange(pe,ex);
+        let kg=wmPrescription(ex.id,range,{noProg:true}).kg;kg=num(kg)||0;
+        for(let si=0;si<wmSets(pe,date);si++)S.wm.setLogs.push({sessionId:id,exerciseId:ex.id,setIndex:si,
+          weightKg:kg,reps:range[1]-(si%2),range:range.slice(),timestamp:date+"T18:00:00.000Z"});});
+    }
+  }
+  S.wm.activeSessionId=null;S.demoSeeded=true;save();
+}
+try{demoSeed();}catch(e){console.warn("demo seed",e);}
+// DEMO label, always visible
+try{document.body.insertAdjacentHTML("afterbegin",'<div style="position:sticky;top:0;z-index:50;background:#f5c518;color:#111;font:600 12px system-ui;text-align:center;padding:5px 8px">Demo, sample data. Not a real person.</div>');}catch(e){}
 
 /* ---------- boot ---------- */
 render();
