@@ -3403,8 +3403,8 @@ function viewData(root){
 /* ---------- DEMO: sample history (4 weeks) so every screen has data ---------- */
 function demoSeed(){
   if(S.demoSeeded)return;
-  const today=todayISO(),start=parseISO(today);
-  const iso=d=>{const x=new Date(start);x.setDate(x.getDate()-d);return x.toISOString().slice(0,10);};
+  const today=todayISO();
+  const iso=d=>addDays(today,-d); // local dates, so the sample days line up in every time zone
   // weigh-ins every 3 to 4 days, a slow lean gain with some noise
   const noise=[0.2,-0.1,0.3,0,-0.2,0.1,0.2,-0.1];
   for(let i=0,d=27;d>=1;d-=3+(i%2),i++){
