@@ -210,8 +210,8 @@ function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000);
 const GOAL={date:"2026-08-12",bf:null,label:"4-week muscle block — bigger chest/arms/shoulders by 12 Aug 2026"};
 
 const BASELINE={ // DEMO: invented sample person, not a real scan
-  date:"2026-10-20", weight:84.2, bodyFat:19.6, fatMass:16.5, smm:38.1, ffm:67.7,
-  bmi:26.0, vfa:72.3, vfl:7, bmr:1832, whr:0.90, score:78
+  date:"2026-10-20", weight:84.2, bodyFat:14.1, fatMass:11.9, smm:41.2, ffm:72.3,
+  bmi:26.0, vfa:52.4, vfl:5, bmr:1932, whr:0.88, score:84
 };
 // lean-bulk landing zone: ~+1.3kg over the 4-week block
 const TARGET_WEIGHT=+(BASELINE.weight+1.3).toFixed(1); // ~80.7
@@ -787,7 +787,7 @@ const SNAP_ALIAS={};
 
 /* ---------- workout-module store slice ---------- */
 function wmBlank(){
-  return {inbody:{scanDate:"2026-11-10",weightKg:83.6,bodyFatPct:19.1,skeletalMuscleKg:null,segmental:{}},
+  return {inbody:{scanDate:"2026-11-10",weightKg:83.6,bodyFatPct:13.8,skeletalMuscleKg:null,segmental:{}},
     sessions:{},setLogs:[],cardioLogs:[],activeSessionId:null,rowerPaceSec:null,
     programme:{id:PROG.id,start:PROG.start,weeks:PROG.weeks}};
 }
@@ -1849,7 +1849,7 @@ function bodyQuickCard(date){
   c.appendChild(el("h2",null,"Body — log weight"));
   const existing=S.bodyLog.find(b=>b.date===date);
   const g=el("div",{class:"grid2"});
-  const w=mini("Weight kg","number","84.0");const bf=mini("Body fat %","number","19.0");
+  const w=mini("Weight kg","number","84.0");const bf=mini("Body fat %","number","14.0");
   if(existing){w.i.value=existing.weight;bf.i.value=existing.bodyFat||"";}
   g.append(w.l,bf.l);c.appendChild(g);
   const b=el("button",{class:"btn sm"},existing?"Update":"Log for "+(date===todayISO()?"today":fmtNice(date)));
